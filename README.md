@@ -5,6 +5,8 @@
 <p align="center">
   <a href="https://discordapp.com/users/759381914548568094">discord</a>
   ·
+  <a href="https://www.linkedin.com/in/khoryuzhuang/">linkedin</a>
+  ·
   <a href="https://hongyeblog.pages.dev/resume/">resume</a>
   ·
   <a href="mailto:khoryz666@gmail.com">email</a>
