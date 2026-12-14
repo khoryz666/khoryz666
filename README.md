@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://hongyeblog.pages.dev">blog</a>
   ·
-  <a href="https://docs.google.com/document/d/1g6rFkIBUW2a7zAXWrMma7KrQGBwZQ0GU0n_S09rm7I0/edit?tab=t.0">resume</a>
+  <a href="https://hongyeblog.pages.dev/resume/">resume</a>
   ·
   <a href="mailto:khoryz666@gmail.com">email</a>
 </p>
@@ -22,19 +22,15 @@
 
 | Role | Organization | Period | Focus |
 | --- | --- | --- | --- |
-| **Software Engineer** (Freelance) | Kyodo Engineering | Dec 2025 – Present | Full-stack project management platform (React, TypeScript, Tailwind, Supabase, PostgreSQL); knapsack-algorithm cutting optimization to reduce material waste |
+| **Software Engineer** (Freelance) | Kyodo Engineering | Mar 2026 – Present | In-house pipe fabrication costing and cutting app ([kefos.kyodo-eng.com](https://kefos.kyodo-eng.com)) in React, TypeScript and Supabase. Cut project load time from 5s to 0.8s and save latency by 60%, and built the purchase requisition module |
 
 ---
 
 ## Tech Stack
 
 <table align="center">
-  <tr><td><samp>languages</samp></td><td><img src="https://skillicons.dev/icons?i=py,js,ts,rust,bash,powershell,nix&theme=dark" height="36" alt="languages" /></td></tr>
-  <tr><td><samp>frontend</samp></td><td><img src="https://skillicons.dev/icons?i=html,css,tailwind,react,vite&theme=dark" height="36" alt="frontend" /></td></tr>
-  <tr><td><samp>backend &amp; data</samp></td><td><img src="https://skillicons.dev/icons?i=nodejs,npm,postgres,sqlite,supabase&theme=dark" height="36" alt="backend & data" /></td></tr>
-  <tr><td><samp>cloud &amp; devops</samp></td><td><img src="https://skillicons.dev/icons?i=aws,cloudflare,docker,githubactions&theme=dark" height="36" alt="cloud & devops" /></td></tr>
-  <tr><td><samp>tools &amp; os</samp></td><td><img src="https://skillicons.dev/icons?i=git,github,linux,ubuntu,mint,vscodium&theme=dark" height="36" alt="tools & os" /></td></tr>
-  <tr><td><samp>agentic ai</samp></td><td><img src="assets/ai.svg" height="36" alt="agentic ai" /></td></tr>
+  <tr><td><samp>languages</samp></td><td><img src="https://skillicons.dev/icons?i=py,rust,ts,js,kotlin,bash&theme=dark" height="36" alt="Python, Rust, TypeScript, JavaScript, Kotlin, Bash" /> <samp>+ sql</samp></td></tr>
+  <tr><td><samp>technologies</samp></td><td><img src="https://skillicons.dev/icons?i=html,css,react,tailwind,vite,nodejs,npm,postgres,supabase,cloudflare,docker,githubactions,git,linux,nix&theme=dark&perline=15" height="36" alt="HTML, CSS, React, Tailwind CSS, Vite, Node.js, npm, PostgreSQL, Supabase, Cloudflare, Docker, GitHub Actions, Git, Linux, Nix" /> <img src="assets/ai.svg" height="36" alt="agentic ai" /></td></tr>
 </table>
 
 ---
