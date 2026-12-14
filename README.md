@@ -29,7 +29,7 @@
 ## Tech Stack
 
 <table align="center">
-  <tr><td><samp>languages</samp></td><td><img src="https://skillicons.dev/icons?i=py,rust,ts,js,kotlin,bash&theme=dark" height="36" alt="Python, Rust, TypeScript, JavaScript, Kotlin, Bash" /> <samp>+ sql</samp></td></tr>
+  <tr><td><samp>languages</samp></td><td><img src="https://skillicons.dev/icons?i=py,rust,ts,js,kotlin,bash&theme=dark" height="36" alt="Python, Rust, TypeScript, JavaScript, Kotlin, Bash" /> <img src="assets/sql.svg" height="36" alt="SQL" /></td></tr>
   <tr><td><samp>technologies</samp></td><td><img src="https://skillicons.dev/icons?i=html,css,react,tailwind,vite,nodejs,npm,postgres,supabase,cloudflare,docker,githubactions,git,linux,nix&theme=dark&perline=15" height="36" alt="HTML, CSS, React, Tailwind CSS, Vite, Node.js, npm, PostgreSQL, Supabase, Cloudflare, Docker, GitHub Actions, Git, Linux, Nix" /> <img src="assets/ai.svg" height="36" alt="agentic ai" /></td></tr>
 </table>
 
