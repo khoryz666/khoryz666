@@ -3,7 +3,7 @@
 <p align="center"><samp>blogger · developer · lifelong learner</samp></p>
 
 <p align="center">
-  <a href="https://hongyeblog.pages.dev">blog</a>
+  <a href="https://discordapp.com/users/759381914548568094">discord</a>
   ·
   <a href="https://hongyeblog.pages.dev/resume/">resume</a>
   ·
