@@ -40,7 +40,12 @@
 
 <table align="center">
   <tr><td><samp>languages</samp></td><td><img src="https://skillicons.dev/icons?i=py,rust,ts,js,kotlin,bash&theme=dark" height="36" alt="Python, Rust, TypeScript, JavaScript, Kotlin, Bash" /> <img src="assets/sql.svg" height="36" alt="SQL" /></td></tr>
-  <tr><td><samp>technologies</samp></td><td><img src="https://skillicons.dev/icons?i=html,css,react,tailwind,vite,nodejs,npm,postgres,supabase,cloudflare,docker,githubactions,git,linux,nix&theme=dark&perline=15" height="36" alt="HTML, CSS, React, Tailwind CSS, Vite, Node.js, npm, PostgreSQL, Supabase, Cloudflare, Docker, GitHub Actions, Git, Linux, Nix" /> <img src="assets/ai.svg" height="36" alt="agentic ai" /></td></tr>
+  <tr><td><samp>frontend</samp></td><td><img src="https://skillicons.dev/icons?i=react,tailwind,vite,html,css&theme=dark" height="36" alt="React, Tailwind CSS, Vite, HTML, CSS" /></td></tr>
+  <tr><td><samp>backend &amp; data</samp></td><td><img src="https://skillicons.dev/icons?i=nodejs,npm,postgres,supabase&theme=dark" height="36" alt="Node.js, npm, PostgreSQL, Supabase" /></td></tr>
+  <tr><td><samp>cloud</samp></td><td><img src="https://skillicons.dev/icons?i=cloudflare,aws&theme=dark" height="36" alt="Cloudflare, AWS" /></td></tr>
+  <tr><td><samp>ci/cd &amp; devops</samp></td><td><img src="https://skillicons.dev/icons?i=docker,githubactions,nix,git,linux&theme=dark" height="36" alt="Docker, GitHub Actions, Nix, Git, Linux" /></td></tr>
+  <tr><td><samp>mobile</samp></td><td><img src="https://skillicons.dev/icons?i=kotlin,androidstudio&theme=dark" height="36" alt="Kotlin, Android" /></td></tr>
+  <tr><td><samp>ai &amp; llms</samp></td><td><img src="https://skillicons.dev/icons?i=pytorch&theme=dark" height="36" alt="PyTorch" /> <img src="assets/ai.svg" height="36" alt="agentic ai" /></td></tr>
 </table>
 
 ---
