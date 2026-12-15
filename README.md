@@ -55,11 +55,3 @@
 <p align="center">
   <img src="https://streak-stats.demolab.com/?user=khoryz666&theme=dark" alt="GitHub Streak" />
 </p>
-
----
-
-## LeetCode Progress
-
-<p align="center">
-  <img src="https://leetcard.jacoblin.cool/khoryz666?theme=dark&font=Khand" alt="LeetCode Stats" />
-</p>
