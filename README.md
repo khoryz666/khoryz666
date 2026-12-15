@@ -7,7 +7,7 @@
   ·
   <a href="https://www.linkedin.com/in/khoryuzhuang/">linkedin</a>
   ·
-  <a href="https://hongyeblog.pages.dev/resume/">resume</a>
+  <a href="https://hongyeblog.pages.dev/resumes/">resume</a>
   ·
   <a href="mailto:khoryz666@gmail.com">email</a>
 </p>
