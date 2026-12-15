@@ -52,6 +52,11 @@
 
 ## GitHub Stats
 
-<p align="center">
-  <img src="https://streak-stats.demolab.com/?user=khoryz666&theme=dark" alt="GitHub Streak" />
-</p>
+<div align="center">
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
+    <img src="assets/stats-light.svg" alt="GitHub stats for khoryz666" width="804">
+  </picture>
+
+</div>
