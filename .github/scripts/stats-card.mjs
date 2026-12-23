@@ -290,10 +290,10 @@ async function leetcode() {
 
 // ---------- render ----------
 
-// Ayu Dark / Ayu Light palettes.
+// The two versions of the hongye logo: 暮秋 for dark, 霜叶 for light. The same colours as the blog.
 const THEMES = {
-  dark: { bg: "#0b0e14", cell: "#1f2430", rule: "#1c2433", label: "#626a73", text: "#bfbdb6", muted: "#626a73", red: "#ff8f40", onRed: "#0b0e14" },
-  light: { bg: "#fcfcfc", cell: "#eae8e3", rule: "#e2e0da", label: "#8a9199", text: "#5c6166", muted: "#8a9199", red: "#fa8d3e", onRed: "#0b0e14" },
+  dark: { bg: "#211210", cell: "#3A221D", rule: "#4D302A", label: "#CBAB90", text: "#F3DFC2", muted: "#CBAB90", red: "#D65F3C", onRed: "#211210" },
+  light: { bg: "#FFFDFA", cell: "#F1E6D8", rule: "#EADCCB", label: "#7A5A4E", text: "#3A211A", muted: "#7A5A4E", red: "#B8432F", onRed: "#FFFDFA" },
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
