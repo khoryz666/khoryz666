@@ -8,11 +8,13 @@
 //   COMMITTERS_COUNTRY committers.top country slug for the national rank (default malaysia)
 //   LEETCODE_USER     LeetCode username for the LeetCode rank (optional)
 //   LANG_EXCLUDE_REPOS comma-separated repo names left out of the language count only
+//   PRIVATE_REPOS     JSON such as {"kefos":"owner/repo"}: where the blog's private projects live, for assets/water.json
 //   WAKATIME_API_KEY  optional; if set, "hours coded" comes from WakaTime instead
 //                     of being estimated from commit timestamps
 
 import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
+import { findRepos, makeWater, readProjects } from "./water.mjs";
 
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const USER = process.env.GH_USER || (process.env.GITHUB_REPOSITORY || "").split("/")[0];
@@ -20,6 +22,7 @@ const WAKA = process.env.WAKATIME_API_KEY;
 const OUT = process.env.OUT_DIR || "assets";
 const COUNTRY = process.env.COMMITTERS_COUNTRY || "malaysia"; // committers.top country slug
 const LEETCODE = process.env.LEETCODE_USER || "";
+const PROJECTS = process.env.PROJECTS || "https://raw.githubusercontent.com/khoryz666/blog/main/content/projects.md";
 if (!TOKEN || !USER) throw new Error("GH_TOKEN and GH_USER are required");
 
 async function gql(query, variables = {}) {
@@ -458,5 +461,18 @@ await mkdir(OUT, { recursive: true });
 await writeFile(`${OUT}/stats-dark.svg`, render(stats, THEMES.dark));
 await writeFile(`${OUT}/stats-light.svg`, render(stats, THEMES.light));
 await writeFile(CACHE, JSON.stringify(cache));
+
+// The water on the blog. When it cannot be made, the last file stays and the stats card is still updated.
+try {
+  const res = await fetch(PROJECTS);
+  if (!res.ok) throw new Error(`the blog's project list answered ${res.status}`);
+  const projects = findRepos(readProjects(await res.text()), process.env.PRIVATE_REPOS);
+  // A repo the stats did not reach is read here, so it does not change the stats.
+  const missed = Object.values(projects).filter((r) => !names.some((n) => n.toLowerCase() === r.toLowerCase()));
+  const water = makeWater(projects, [...commits, ...(await authoredCommits(user.id, missed))]);
+  await writeFile(`${OUT}/water.json`, `${JSON.stringify(water)}\n`);
+} catch (e) {
+  console.log(`::warning::Water not updated: ${e.message}`);
+}
 const { days, langs: _l, ...summary } = stats;
 console.log(JSON.stringify({ ...summary, langs: langs.map((l) => `${l.name} ${l.size}`) }, null, 2));

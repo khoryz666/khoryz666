@@ -1,6 +1,6 @@
 name: Update
 
-# Newest blog posts and the stats card, every six hours.
+# Newest blog posts, the stats card, and the water for the blog's projects, every six hours.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -26,6 +26,8 @@ jobs:
         env:
           # STATS_TOKEN: classic PAT with repo + read:user, so private repos and contributions count.
           GH_TOKEN: ${{ secrets.STATS_TOKEN }}
+          # PRIVATE_REPOS: JSON such as {"kefos":"owner/repo"}, the repos of the blog's private projects.
+          PRIVATE_REPOS: ${{ secrets.PRIVATE_REPOS }}
           GH_USER: ${{ github.repository_owner }}
           COMMITTERS_COUNTRY: malaysia
           # Optional: add WAKATIME_API_KEY to use real tracked hours instead of the commit estimate.
@@ -34,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/stats-dark.svg assets/stats-light.svg assets/stats-cache.json
+          git add README.md assets/stats-dark.svg assets/stats-light.svg assets/stats-cache.json assets/water.json
           git diff --cached --quiet || (git commit -m "chore: update posts and stats" && git push)

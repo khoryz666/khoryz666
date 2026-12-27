@@ -1,3 +1,15 @@
+<!--
+How this repo works. Only people who open the source see this.
+Every six hours .github/workflows/update.yml runs `nix run`, which updates:
+  the latest posts     from the blog's RSS feed
+  the stats card       from GitHub
+  assets/water.json    commits per week for each project listed in content/projects.md of the blog repo, which copies the file
+                       once a day and draws it as water. To add a project, add it there. Nothing changes here.
+Secrets:
+  STATS_TOKEN      classic token with repo and read:user
+  PRIVATE_REPOS    where the private projects live, as JSON: {"kefos":"owner/repo","jelas":"owner/repo"}
+                   The keys are the ones in content/projects.md. These paths never reach a file or a log.
+-->
 <p><a href="https://hongyeblog.pages.dev">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.webp">
