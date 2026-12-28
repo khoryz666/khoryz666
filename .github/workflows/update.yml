@@ -1,6 +1,6 @@
 name: Update
 
-# Newest blog posts and the stats card, every six hours.
+# Newest blog posts, the stats card, and the water for the blog's projects, every six hours.
 on:
   schedule:
     - cron: "17 */6 * * *"
@@ -34,5 +34,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/stats-dark.svg assets/stats-light.svg assets/stats-cache.json
+          git add README.md assets/stats-dark.svg assets/stats-light.svg assets/stats-cache.json assets/water.json
           git diff --cached --quiet || (git commit -m "chore: update posts and stats" && git push)

@@ -19,6 +19,7 @@
             node .github/scripts/latest-posts.mjs
             if [ -n "''${GH_TOKEN:-}" ]; then
               node .github/scripts/stats-card.mjs
+              node --test .github/scripts/water.test.mjs
             else
               echo "::warning::STATS_TOKEN is not set, so the stats card stays as it is (public numbers alone would be too low)."
             fi
