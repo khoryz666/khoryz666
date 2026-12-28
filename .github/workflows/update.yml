@@ -28,8 +28,6 @@ jobs:
           GH_TOKEN: ${{ secrets.STATS_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
           COMMITTERS_COUNTRY: malaysia
-          # Optional: add WAKATIME_API_KEY to use real tracked hours instead of the commit estimate.
-          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"

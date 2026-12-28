@@ -6,10 +6,7 @@
 //                     read:user + repo also counts private contributions)
 //   GH_USER           GitHub login (defaults to the repo owner)
 //   COMMITTERS_COUNTRY committers.top country slug for the national rank (default malaysia)
-//   LEETCODE_USER     LeetCode username for the LeetCode rank (optional)
 //   LANG_EXCLUDE_REPOS comma-separated repo names left out of the language count only
-//   WAKATIME_API_KEY  optional; if set, "hours coded" comes from WakaTime instead
-//                     of being estimated from commit timestamps
 
 import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
@@ -17,10 +14,8 @@ import { makeWater, readProjects } from "./water.mjs";
 
 const TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
 const USER = process.env.GH_USER || (process.env.GITHUB_REPOSITORY || "").split("/")[0];
-const WAKA = process.env.WAKATIME_API_KEY;
 const OUT = process.env.OUT_DIR || "assets";
 const COUNTRY = process.env.COMMITTERS_COUNTRY || "malaysia"; // committers.top country slug
-const LEETCODE = process.env.LEETCODE_USER || "";
 const PROJECTS = process.env.PROJECTS || "https://raw.githubusercontent.com/khoryz666/blog/main/content/projects.md";
 if (!TOKEN || !USER) throw new Error("GH_TOKEN and GH_USER are required");
 
@@ -66,7 +61,7 @@ async function ownedRepos() {
           repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false) {
             pageInfo { hasNextPage endCursor }
             nodes {
-              nameWithOwner stargazerCount isPrivate isArchived description
+              nameWithOwner isPrivate isArchived description
               languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } }
             }
           }
@@ -136,7 +131,7 @@ async function authoredCommits(userId, repoNames) {
               defaultBranchRef { target { ... on Commit {
                 history(first: 100, after: $after, author: { id: $author }) {
                   pageInfo { hasNextPage endCursor }
-                  nodes { oid authoredDate additions }
+                  nodes { oid authoredDate }
                 }
               } } }
             }
@@ -148,7 +143,7 @@ async function authoredCommits(userId, repoNames) {
       }
       const h = d.repository?.defaultBranchRef?.target?.history;
       if (!h) break;
-      commits.push(...h.nodes.map((n) => ({ repo: full, oid: n.oid, t: Date.parse(n.authoredDate), add: n.additions })));
+      commits.push(...h.nodes.map((n) => ({ repo: full, oid: n.oid, t: Date.parse(n.authoredDate) })));
       after = h.pageInfo.hasNextPage ? h.pageInfo.endCursor : null;
     } while (after);
   }
@@ -202,56 +197,6 @@ async function commitLanguages(commits, cache) {
   return counts;
 }
 
-// Session-based estimate using the git-hours defaults: commits less than 2h apart belong to
-// one session and the gap counts as coding time; each new session adds 2h for the work
-// done before its first commit.
-function estimateHours(times) {
-  const MAX_GAP = 2 * 3600e3;
-  const FIRST = 2 * 3600e3;
-  let ms = 0;
-  for (let i = 0; i < times.length; i++) {
-    const gap = i ? times[i] - times[i - 1] : Infinity;
-    ms += gap < MAX_GAP ? gap : FIRST;
-  }
-  return ms / 3600e3;
-}
-
-// Longest single coding session under the same rules as estimateHours: commits less than
-// 2h apart form one session, plus 2h of lead-in before its first commit.
-function longestSession(times) {
-  let best = 0, start = times[0];
-  for (let i = 1; i <= times.length; i++) {
-    if (i === times.length || times[i] - times[i - 1] >= 2 * 3600e3) {
-      best = Math.max(best, (times[i - 1] - start) / 3600e3 + 2);
-      start = times[i];
-    }
-  }
-  return best;
-}
-
-async function wakatimeHours() {
-  const res = await fetch("https://wakatime.com/api/v1/users/current/all_time_since_today", {
-    headers: { Authorization: `Basic ${Buffer.from(WAKA).toString("base64")}` },
-  });
-  if (!res.ok) throw new Error(`WakaTime ${res.status}`);
-  const j = await res.json();
-  return j.data.total_seconds / 3600;
-}
-
-function streaks(days) {
-  // days: [[YYYY-MM-DD, count]] ascending. Today may still be empty without breaking the streak.
-  let longest = 0, run = 0, longestEnd = null;
-  for (const [date, c] of days) {
-    run = c > 0 ? run + 1 : 0;
-    if (run > longest) { longest = run; longestEnd = date; }
-  }
-  let current = 0;
-  let i = days.length - 1;
-  if (i >= 0 && days[i][1] === 0) i--; // today not over yet
-  for (; i >= 0 && days[i][1] > 0; i--) current++;
-  return { current, longest };
-}
-
 // Percentile: where the past year's contributions fall among a random sample of GitHub
 // accounts with at least one contribution in the past year (contrib-sample.json, built by
 // sampling random user ids through the GitHub API).
@@ -272,24 +217,6 @@ async function countryRank() {
   } catch { return null; }
 }
 
-async function leetcode() {
-  if (!LEETCODE) return null;
-  try {
-    const res = await fetch("https://leetcode.com/graphql", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Referer: "https://leetcode.com", "User-Agent": "profile-stats-card" },
-      body: JSON.stringify({
-        query: `query($u: String!) { matchedUser(username: $u) { profile { ranking } submitStatsGlobal { acSubmissionNum { difficulty count } } } }`,
-        variables: { u: LEETCODE },
-      }),
-    });
-    const u = (await res.json()).data?.matchedUser;
-    if (!u) return null;
-    const by = Object.fromEntries(u.submitStatsGlobal.acSubmissionNum.map((x) => [x.difficulty, x.count]));
-    return { ranking: u.profile.ranking, solved: by.All, easy: by.Easy, medium: by.Medium, hard: by.Hard };
-  } catch { return null; }
-}
-
 // ---------- render ----------
 
 // The two versions of the hongye logo: 暮秋 for dark, 霜叶 for light. The same colours as the blog.
@@ -300,42 +227,31 @@ const THEMES = {
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = (n) => (n >= 10000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : Math.round(n).toLocaleString("en-US"));
-const big = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : fmt(n));
-const rankFmt = (n) => (n >= 10000 ? `#${Math.round(n / 1000)}k` : `#${n.toLocaleString("en-US")}`);
 
-// Swiss layout: accent rank panel on the left, a strict 4x3 grid of stats on the right,
+// Swiss layout: accent rank panel on the left, one row of stats on the right,
 // languages as a single typographic line along the bottom.
 function render(s, t) {
-  const W = 804, H = 472, P = 230; // P = width of the red panel
+  const W = 804, H = 280, P = 230; // P = width of the red panel
   const font = "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif";
   const pct = s.rank.percentile < 10 ? s.rank.percentile.toFixed(1) : Math.round(s.rank.percentile);
 
   const cells = [
+    [COUNTRY.toUpperCase(), s.countryRank ? `#${s.countryRank}` : "—"],
     ["CONTRIBUTIONS", fmt(s.totalContributions)],
-    ["HOURS CODED", fmt(s.hours)],
-    ["LINES WRITTEN", big(s.lines)],
-    ["BEST DAY", fmt(s.bestDay)],
-    ["STREAK", `${s.streak.current}d`],
-    ["LONGEST STREAK", `${s.streak.longest}d`],
-    ["PULL REQ.", fmt(s.prs)],
-    ["STARS", fmt(s.stars)],
-    [`${COUNTRY.toUpperCase()}`, s.countryRank ? `#${s.countryRank}` : "—"],
-    ["LEETCODE", s.leetcode ? rankFmt(s.leetcode.ranking) : "—"],
-    ["SOLVED", s.leetcode ? fmt(s.leetcode.solved) : "—"],
-    ["LONGEST SESSION", `${Math.round(s.longestSession)}h`],
+    ["PULL REQUESTS", fmt(s.prs)],
   ];
-  const COLS = 4, cw = (W - P) / COLS, ch = 96;
+  const cw = (W - P) / cells.length, ch = 96;
   const grid = cells
     .map(([label, value], i) => {
-      const x = P + (i % COLS) * cw, y = Math.floor(i / COLS) * ch;
+      const x = P + i * cw;
       return `<g class="fade" style="animation-delay:${i * 45}ms">
-      <text x="${(x + 18).toFixed(1)}" y="${y + 30}" font-size="9.5" font-weight="700" letter-spacing="1.3" fill="${t.label}">${esc(label)}</text>
-      <text x="${(x + 16).toFixed(1)}" y="${y + 76}" font-size="34" font-weight="800" letter-spacing="-1.2" fill="${t.text}">${esc(value)}</text>
+      <text x="${(x + 18).toFixed(1)}" y="30" font-size="9.5" font-weight="700" letter-spacing="1.3" fill="${t.label}">${esc(label)}</text>
+      <text x="${(x + 16).toFixed(1)}" y="76" font-size="34" font-weight="800" letter-spacing="-1.2" fill="${t.text}">${esc(value)}</text>
     </g>`;
     })
     .join("\n    ");
-  const rules = [1, 2, 3].map((k) => `<line x1="${(P + k * cw).toFixed(1)}" y1="0" x2="${(P + k * cw).toFixed(1)}" y2="${3 * ch}"/>`).join("")
-    + [1, 2, 3].map((k) => `<line x1="${P}" y1="${k * ch}" x2="${W}" y2="${k * ch}"/>`).join("");
+  const rules = [1, 2].map((k) => `<line x1="${(P + k * cw).toFixed(1)}" y1="0" x2="${(P + k * cw).toFixed(1)}" y2="${ch}"/>`).join("")
+    + `<line x1="${P}" y1="${ch}" x2="${W}" y2="${ch}"/>`;
 
   // heatmap: past 53 weeks, Sunday-first columns like GitHub, red ramp by quartile
   const today = s.days[s.days.length - 1][0];
@@ -345,7 +261,7 @@ function render(s, t) {
   const q = (f) => nz[Math.floor(f * (nz.length - 1))] || 1;
   const cuts = [q(0.25), q(0.5), q(0.75)];
   const level = (c) => (c === 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4);
-  const hx = P + 18, hy = 334, pitch = (W - P - 36 + 2) / 53, cs = pitch - 2;
+  const hx = P + 18, hy = 142, pitch = (W - P - 36 + 2) / 53, cs = pitch - 2;
   const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   let monthLabels = "", lastMonth = -1, lastCol = -9;
   const cellsSvg = span
@@ -377,7 +293,7 @@ function render(s, t) {
     })
     .join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(USER)} GitHub stats: top ${pct}% of active developers, ${s.totalContributions} contributions, ${s.streak.current} day streak">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(USER)} GitHub stats: top ${pct}% of active developers, ${s.totalContributions} contributions, ${s.prs} pull requests">
   <style>
     .fade { opacity: 0; animation: fade .5s ease-out forwards; }
     @keyframes fade { to { opacity: 1; } }
@@ -388,9 +304,9 @@ function render(s, t) {
     <rect width="${P}" height="${H}" rx="4" fill="${t.red}"/>
     <rect x="${P - 30}" width="30" height="${H}" fill="${t.red}"/>
     <text x="28" y="44" font-size="11" font-weight="700" letter-spacing="1.5" fill="${t.onRed}" opacity=".85">GITHUB / ${s.year}</text>
-    <text x="22" y="244" font-size="168" font-weight="800" letter-spacing="-8" fill="${t.onRed}">${esc(s.rank.level)}</text>
-    <text x="28" y="300" font-size="30" font-weight="800" letter-spacing="-1" fill="${t.onRed}">Top ${pct}%</text>
-    <text x="28" y="322" font-size="11" font-weight="600" fill="${t.onRed}" opacity=".8">of active developers</text>
+    <text x="24" y="164" font-size="140" font-weight="800" letter-spacing="-6" fill="${t.onRed}">${esc(s.rank.level)}</text>
+    <text x="28" y="206" font-size="30" font-weight="800" letter-spacing="-1" fill="${t.onRed}">Top ${pct}%</text>
+    <text x="28" y="226" font-size="11" font-weight="600" fill="${t.onRed}" opacity=".8">of active developers</text>
     <text x="28" y="${H - 22}" font-size="11" font-weight="700" fill="${t.onRed}">@${esc(USER)}</text>
     <g stroke="${t.rule}">${rules}</g>
     ${grid}
@@ -423,25 +339,12 @@ const langs = [...langCounts.entries()]
   .sort((a, b) => b.size - a.size)
   .slice(0, 6);
 
-let hours, hoursSource;
-if (WAKA) {
-  try { hours = await wakatimeHours(); hoursSource = "wakatime"; } catch (e) { console.warn(String(e)); }
-}
-if (hours === undefined) {
-  hours = estimateHours(commits.map((c) => c.t));
-  hoursSource = "est. from commits";
-}
-
 const cc = user.contributionsCollection;
 const stats = {
   year: new Date().getUTCFullYear(),
   totalContributions: cal.total,
   days: cal.days,
-  streak: streaks(cal.days),
-  hours,
-  hoursSource,
   commitsYear: cc.totalCommitContributions + cc.restrictedContributionsCount,
-  stars: repos.reduce((a, r) => a + r.stargazerCount, 0),
   repos: repos.length,
   prs: user.pullRequests.totalCount,
   issues: user.issues.totalCount,
@@ -450,11 +353,7 @@ const stats = {
 };
 const pastYear = cal.days.slice(-365).reduce((a, [, c]) => a + c, 0);
 stats.rank = rank(pastYear);
-[stats.countryRank, stats.leetcode] = await Promise.all([countryRank(), leetcode()]);
-stats.longestSession = longestSession(commits.map((c) => c.t));
-// Lines written: additions on the default branch, same repos as the language count.
-stats.lines = commits.filter((c) => !langExclude.has(c.repo.split("/")[1].toLowerCase())).reduce((a, c) => a + (c.add || 0), 0);
-stats.bestDay = cal.days.reduce((m, [, c]) => Math.max(m, c), 0);
+stats.countryRank = await countryRank();
 
 await mkdir(OUT, { recursive: true });
 await writeFile(`${OUT}/stats-dark.svg`, render(stats, THEMES.dark));
