@@ -66,7 +66,7 @@ async function ownedRepos() {
           repositories(first: 100, after: $after, ownerAffiliations: OWNER, isFork: false) {
             pageInfo { hasNextPage endCursor }
             nodes {
-              nameWithOwner stargazerCount
+              nameWithOwner stargazerCount isPrivate isArchived description
               languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } }
             }
           }
@@ -465,7 +465,7 @@ await writeFile(CACHE, JSON.stringify(cache));
 try {
   const res = await fetch(PROJECTS);
   if (!res.ok) throw new Error(`the blog's project list answered ${res.status}`);
-  const water = makeWater(readProjects(await res.text()), commits);
+  const water = makeWater(readProjects(await res.text()), commits, repos);
   await writeFile(`${OUT}/water.json`, `${JSON.stringify(water)}\n`);
 } catch (e) {
   console.log(`::warning::Water not updated: ${e.message}`);

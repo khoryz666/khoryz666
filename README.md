@@ -3,9 +3,9 @@ How this repo works. Only people who open the source see this.
 Every six hours .github/workflows/update.yml runs `nix run`, which updates:
   the latest posts     from the blog's RSS feed
   the stats card       from GitHub
-  assets/water.json    commits per week for each project listed in content/projects.md of the blog repo, which copies the file
-                       once a day and draws it as water. To add a project, add it there. Nothing changes here.
-                       The bot finds the repos by itself: a project's key there is its repo's name, public or private.
+  assets/water.json    commits per week for each project. The blog copies the file once a day and draws it as water.
+                       Public repos of mine join by themselves: described, not archived, 10 commits in the last 26 weeks.
+                       Private and team repos count only when content/projects.md of the blog lists them, by repo name.
 Secret:
   STATS_TOKEN      classic token with repo and read:user
 -->

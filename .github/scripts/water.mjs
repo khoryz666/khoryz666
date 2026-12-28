@@ -8,8 +8,11 @@
 //       "weeks": [0, 3, …],                      26 commit counts
 //       "month": 12,                             commits in the last 30 days
 //       "last": "2026-12-26" } } }               day of the last commit
+//
+// Public repos of mine join by themselves, see found(). Those also carry the "name" and "line" that GitHub already shows everyone.
 
 const DAY = 864e5, WEEKS = 26;
+const ENOUGH = 10; // commits in those weeks before a repo counts as a project
 const LOCAL = 8 * 36e5; // Asia/Kuala_Lumpur, which has no summer time
 const day = (n) => new Date(n * DAY).toISOString().slice(0, 10);
 const localDay = (t) => Math.floor((t + LOCAL) / DAY);
@@ -29,21 +32,35 @@ export function readProjects(markdown) {
 
 // commits: [{ repo, oid, t }] from every repo I worked in, as stats-card.mjs finds them. They are already mine alone, so no bots.
 // A project's key is its repo's name, whoever owns the repo. So nothing has to say where a project lives, and repos that are not
-// on the list are left out.
-export function makeWater(list, commits, now = Date.now()) {
+// on the list are left out, unless they are public ones of mine.
+export function makeWater(list, commits, repos = [], now = Date.now()) {
   const from = monday(localDay(now)) - 7 * (WEEKS - 1), projects = {};
-  for (const { key, start } of list) {
-    const mine = commits.filter((c) => c.repo.split("/")[1].toLowerCase() === key && c.t <= now);
-    const times = [...new Map(mine.map((c) => [c.oid, c.t])).values()]; // a fork or a moved repo holds the same commits
-    if (!times.length) { if (!start) console.log(`::warning::no commits found for ${key}. Its key must be its repo's name.`); continue; }
+  const count = (mine) => {
+    const times = [...new Map(commits.filter((c) => c.t <= now && mine(c.repo)).map((c) => [c.oid, c.t])).values()]; // a fork or a moved repo holds the same commits
+    if (!times.length) return;
     const weeks = Array(WEEKS).fill(0);
     for (const t of times) { const w = Math.floor((localDay(t) - from) / 7); if (w >= 0) weeks[w]++; }
-    projects[key] = { weeks, month: times.filter((t) => t > now - 30 * DAY).length, last: day(localDay(Math.max(...times))) };
+    return { weeks, month: times.filter((t) => t > now - 30 * DAY).length, last: day(localDay(Math.max(...times))) };
+  };
+  for (const { key, start } of list) {
+    const water = count((repo) => repo.split("/")[1].toLowerCase() === key);
+    if (water) projects[key] = water;
+    else if (!start) console.log(`::warning::no commits found for ${key}. Its key must be its repo's name.`);
   }
-  return check({ from: day(from), projects }, list.map((p) => p.key));
+  const keys = list.map((p) => p.key);
+  for (const { nameWithOwner, description } of found(repos)) {
+    const name = nameWithOwner.split("/")[1], key = name.toLowerCase();
+    if (keys.includes(key)) continue;
+    const water = count((repo) => repo === nameWithOwner); // the full name: a private repo elsewhere may share the short one
+    if (water && water.weeks.reduce((a, b) => a + b) >= ENOUGH) projects[key] = { ...water, name, line: description.trim() };
+  }
+  return check({ from: day(from), projects }, keys);
 }
 
-// Throws unless the water holds exactly the fields above, for known projects only.
+// Public, described, still in use, and not the profile itself. So GitHub is the switch: clear a repo's description or archive it, and it goes.
+const found = (repos) => repos.filter((r) => r.isPrivate === false && !r.isArchived && r.description?.trim() && new Set(r.nameWithOwner.toLowerCase().split("/")).size > 1);
+
+// Throws unless the water holds exactly the fields above. A listed project may be private, so it never has a name or a line here.
 export function check(water, keys) {
   const bad = (why) => { throw new Error(`water.json: ${why}`); };
   const only = (o, names) => (o && typeof o === "object" && Object.keys(o).sort().join() === names) || bad("unexpected fields");
@@ -51,8 +68,8 @@ export function check(water, keys) {
   const date = (s) => (/^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s))) || bad("a date is not a date");
   only(water, "from,projects"); date(water.from);
   for (const [key, p] of Object.entries(water.projects)) {
-    if (!keys.includes(key)) bad("a project that is not on the list");
-    only(p, "last,month,weeks"); count(p.month); date(p.last);
+    only(p, keys.includes(key) ? "last,month,weeks" : "last,line,month,name,weeks"); count(p.month); date(p.last);
+    if (!keys.includes(key) && (typeof p.line !== "string" || String(p.name).toLowerCase() !== key)) bad("a project that is not on the list");
     if (!Array.isArray(p.weeks) || p.weeks.length !== WEEKS) bad("not 26 weeks");
     p.weeks.forEach(count);
   }
