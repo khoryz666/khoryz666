@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { check, findRepos, makeWater, readProjects } from "./water.mjs";
+import { check, makeWater, readProjects } from "./water.mjs";
 
 const LIST = `---
 title: Projects
@@ -10,7 +10,6 @@ groups: [Deep work, Side quests]
 projects:
   - key: open
     name: "Open: source"
-    repo: me/open
   - key: secret
     private: true
   - key: later
@@ -24,8 +23,9 @@ const at = (s) => Date.parse(`${s}+08:00`);
 const commits = [
   { repo: "me/open", t: at("2026-12-28T00:10:00") }, { repo: "me/open", t: at("2026-12-27T23:50:00") },
   { repo: "me/open", t: at("2026-07-06T00:00:00") }, { repo: "me/open", t: at("2026-07-05T23:59:00") },
-  { repo: "work/hush", t: at("2026-12-01T12:00:00") }, { repo: "me/unlisted", t: at("2026-12-01T12:00:00") },
-];
+  { repo: "work/Secret", t: at("2026-12-01T12:00:00") }, { repo: "me/unlisted", t: at("2026-12-01T12:00:00") },
+].map((c, oid) => ({ ...c, oid }));
+commits.push({ ...commits[0], repo: "work/open" }); // the same commit in a fork
 
 test("the list is read from the front matter", () => {
   const p = readProjects(LIST);
@@ -33,16 +33,13 @@ test("the list is read from the front matter", () => {
   assert.equal(p[0].name, "Open: source");
   assert.throws(() => readProjects("<html>404</html>"));
 });
-test("weeks start on Monday in Kuala Lumpur, and only listed projects count", () => {
-  const water = makeWater(findRepos(readProjects(LIST), '{"secret":"Work/Hush"}'), commits, now);
+test("repos are found by name, only listed ones count, and weeks start on Monday in Kuala Lumpur", () => {
+  const water = makeWater(readProjects(LIST), commits, now);
   assert.equal(water.from, "2026-07-06");
   assert.deepEqual(Object.keys(water.projects), KEYS);
   const { weeks, month, last } = water.projects.open;
   assert.deepEqual([weeks[0], weeks[24], weeks[25], month, last], [1, 1, 1, 2, "2026-12-28"]);
-  assert.doesNotMatch(JSON.stringify(water), /hush|unlisted|me\//i);
-});
-test("a broken secret is never quoted", () => {
-  assert.throws(() => findRepos(readProjects(LIST), "{secret:work/hush}"), (e) => !/hush/.test(e.message));
+  assert.doesNotMatch(JSON.stringify(water), /unlisted|me\/|work/i);
 });
 test("any other field is refused", () => {
   const good = () => ({ from: "2026-07-06", projects: { open: { weeks: Array(26).fill(0), month: 0, last: "2026-12-26" } } });

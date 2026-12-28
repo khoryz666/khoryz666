@@ -5,10 +5,9 @@ Every six hours .github/workflows/update.yml runs `nix run`, which updates:
   the stats card       from GitHub
   assets/water.json    commits per week for each project listed in content/projects.md of the blog repo, which copies the file
                        once a day and draws it as water. To add a project, add it there. Nothing changes here.
-Secrets:
+                       The bot finds the repos by itself: a project's key there is its repo's name, public or private.
+Secret:
   STATS_TOKEN      classic token with repo and read:user
-  PRIVATE_REPOS    where the private projects live, as JSON: {"kefos":"owner/repo","jelas":"owner/repo"}
-                   The keys are the ones in content/projects.md. These paths never reach a file or a log.
 -->
 <p><a href="https://hongyeblog.pages.dev">
   <picture>

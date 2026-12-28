@@ -27,30 +27,20 @@ export function readProjects(markdown) {
   return projects;
 }
 
-// { key: "owner/repo" }. Private projects come from the PRIVATE_REPOS secret, never from the public list.
-export function findRepos(projects, secret) {
-  let hidden = {};
-  try { hidden = JSON.parse(secret || "{}"); } catch { throw new Error("PRIVATE_REPOS is not valid JSON"); } // the original message would quote the secret
-  const repos = {};
-  for (const p of projects) {
-    const repo = p.private === "true" ? hidden[p.key] : p.repo;
-    if (repo) repos[p.key] = repo;
-    else if (!p.start) console.log(`::warning::${p.key} has no repo, so it stays dry. Add it to PRIVATE_REPOS if it is private.`);
-  }
-  return repos;
-}
-
-// commits: [{ repo, t }], as stats-card.mjs collects them. They are already mine alone, so no bots.
-export function makeWater(repos, commits, now = Date.now()) {
+// commits: [{ repo, oid, t }] from every repo I worked in, as stats-card.mjs finds them. They are already mine alone, so no bots.
+// A project's key is its repo's name, whoever owns the repo. So nothing has to say where a project lives, and repos that are not
+// on the list are left out.
+export function makeWater(list, commits, now = Date.now()) {
   const from = monday(localDay(now)) - 7 * (WEEKS - 1), projects = {};
-  for (const [key, repo] of Object.entries(repos)) {
-    const times = commits.filter((c) => c.repo.toLowerCase() === repo.toLowerCase() && c.t <= now).map((c) => c.t);
-    if (!times.length) { console.log(`::warning::no commits found for ${key}. Can STATS_TOKEN read its repo?`); continue; }
+  for (const { key, start } of list) {
+    const mine = commits.filter((c) => c.repo.split("/")[1].toLowerCase() === key && c.t <= now);
+    const times = [...new Map(mine.map((c) => [c.oid, c.t])).values()]; // a fork or a moved repo holds the same commits
+    if (!times.length) { if (!start) console.log(`::warning::no commits found for ${key}. Its key must be its repo's name.`); continue; }
     const weeks = Array(WEEKS).fill(0);
     for (const t of times) { const w = Math.floor((localDay(t) - from) / 7); if (w >= 0) weeks[w]++; }
     projects[key] = { weeks, month: times.filter((t) => t > now - 30 * DAY).length, last: day(localDay(Math.max(...times))) };
   }
-  return check({ from: day(from), projects }, Object.keys(repos));
+  return check({ from: day(from), projects }, list.map((p) => p.key));
 }
 
 // Throws unless the water holds exactly the fields above, for known projects only.

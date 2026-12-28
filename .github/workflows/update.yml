@@ -26,8 +26,6 @@ jobs:
         env:
           # STATS_TOKEN: classic PAT with repo + read:user, so private repos and contributions count.
           GH_TOKEN: ${{ secrets.STATS_TOKEN }}
-          # PRIVATE_REPOS: JSON such as {"kefos":"owner/repo"}, the repos of the blog's private projects.
-          PRIVATE_REPOS: ${{ secrets.PRIVATE_REPOS }}
           GH_USER: ${{ github.repository_owner }}
           COMMITTERS_COUNTRY: malaysia
           # Optional: add WAKATIME_API_KEY to use real tracked hours instead of the commit estimate.
