@@ -26,5 +26,10 @@
           '';
         };
       });
+
+      # `nix develop`, or direnv: Node, for the scripts.
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell { packages = [ pkgs.nodejs ]; };
+      });
     };
 }
