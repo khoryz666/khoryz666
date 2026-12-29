@@ -14,6 +14,8 @@ function fakeGitHub() {
   const answer = (body, status = 200) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status });
   const user = (fields) => answer({ data: { user: fields } });
   globalThis.fetch = async (url, { body } = {}) => {
+    if (url.includes("committers.top") && BREAK === "rank 502") return answer("<style>body { color: #333 }</style>", 502);
+    if (url.includes("committers.top") && BREAK === "no rank") return answer("<svg></svg>");
     if (url.includes("committers.top")) return answer("<svg><text>#26</text></svg>");
     if (url.endsWith("projects.md")) return answer("---\nprojects:\n  - key: one\n  - key: two\n---\n");
     if (url.includes("/commits/")) return BREAK === "files" ? answer({}, 502) : answer({ files: [{ filename: "a.ts" }] });
@@ -53,7 +55,7 @@ function run(BREAK) {
 const months = ({ files }) => Object.fromEntries(Object.entries(JSON.parse(files[3]).projects).map(([k, p]) => [k, p.month]));
 
 test("a failed request fails the run and leaves the last files as they were", () => {
-  for (const BREAK of ["502", "page 2", "files"]) {
+  for (const BREAK of ["502", "page 2", "files", "rank 502", "no rank"]) {
     const r = run(BREAK);
     assert.notEqual(r.status, 0, BREAK);
     assert.deepEqual(r.files, FILES.map(() => "{}"), BREAK);
@@ -65,5 +67,7 @@ test("a repo that is gone, forbidden or empty is skipped, and the rest still cou
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(months(r), { one: 2 }, BREAK);
   }
-  assert.deepEqual(months(run("")), { one: 2, two: 2 });
+  const whole = run("");
+  assert.deepEqual(months(whole), { one: 2, two: 2 });
+  assert.match(whole.files[1], />#26</);
 });

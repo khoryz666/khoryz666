@@ -212,11 +212,10 @@ function rank(contribs) {
 
 // National rank from committers.top (their public badge carries the current position).
 async function countryRank() {
-  try {
-    const res = await fetch(`https://user-badge.committers.top/${COUNTRY}/${USER}.svg`);
-    const m = (await res.text()).match(/#(\d+)/);
-    return m ? +m[1] : null;
-  } catch { return null; }
+  const res = await fetch(`https://user-badge.committers.top/${COUNTRY}/${USER}.svg`);
+  const m = res.ok && (await res.text()).match(/#(\d+)/);
+  if (!m) throw new Error(`no country rank: committers.top answered ${res.status}`);
+  return +m[1];
 }
 
 // ---------- render ----------
@@ -238,7 +237,7 @@ function render(s, t) {
   const pct = s.rank.percentile < 10 ? s.rank.percentile.toFixed(1) : Math.round(s.rank.percentile);
 
   const cells = [
-    [COUNTRY.toUpperCase(), s.countryRank ? `#${s.countryRank}` : "—"],
+    [COUNTRY.toUpperCase(), `#${s.countryRank}`],
     ["CONTRIBUTIONS", fmt(s.totalContributions)],
     ["PULL REQUESTS", fmt(s.prs)],
   ];
