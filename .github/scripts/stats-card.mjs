@@ -1,5 +1,5 @@
 // Generates assets/stats-dark.svg and assets/stats-light.svg from live GitHub data.
-// Runs in GitHub Actions (see .github/workflows/stats-card.yml). No dependencies: Node 20+.
+// Runs in GitHub Actions (see .github/workflows/update.yml). No dependencies: Node 20+.
 //
 // Env:
 //   GH_TOKEN          token for the GraphQL API (GITHUB_TOKEN works; a PAT with
