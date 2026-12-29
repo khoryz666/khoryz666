@@ -28,7 +28,7 @@ async function gql(query, variables = {}) {
     });
     const body = await res.json().catch(() => ({}));
     if (res.ok && !body.errors) return body.data;
-    if (attempt >= 3) throw new Error(`GraphQL ${res.status}: ${JSON.stringify(body.errors || body)}`);
+    if (attempt >= 3) throw new Error(`GraphQL ${res.status}: ${JSON.stringify(body.errors || body)}`, { cause: body.errors });
     await new Promise((r) => setTimeout(r, 2000 * attempt));
   }
 }
@@ -138,8 +138,10 @@ async function authoredCommits(userId, repoNames) {
           }`,
           { owner, name, author: userId, after },
         );
-      } catch {
-        break; // repo not readable with this token; skip it
+      } catch (e) {
+        // Gone, or closed to this token: skip it. Anything else would publish numbers that are too low.
+        if (e.cause?.every((x) => x.type === "NOT_FOUND" || x.type === "FORBIDDEN")) break;
+        throw e;
       }
       const h = d.repository?.defaultBranchRef?.target?.history;
       if (!h) break;
@@ -185,7 +187,7 @@ async function commitLanguages(commits, cache) {
         headers: { Authorization: `bearer ${TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "profile-stats-card" },
       });
       if (res.status === 403 || res.status === 429) { console.warn("rate limited; using partial language data"); next = todo.length; break; }
-      if (!res.ok) continue;
+      if (!res.ok) throw new Error(`a commit's files answered ${res.status}`);
       const j = await res.json();
       cache[c.oid] = langsOfFiles((j.files || []).map((f) => f.filename));
     }
