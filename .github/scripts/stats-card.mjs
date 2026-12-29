@@ -62,7 +62,6 @@ async function ownedRepos() {
             pageInfo { hasNextPage endCursor }
             nodes {
               nameWithOwner isPrivate isArchived description
-              languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } }
             }
           }
         }
@@ -331,12 +330,10 @@ const commits = await authoredCommits(user.id, names);
 // Top languages, counted by commits: each commit counts once for every language whose files it touched.
 const CACHE = `${OUT}/stats-cache.json`;
 const cache = JSON.parse(await readFile(CACHE, "utf8").catch(() => "{}"));
-const colors = { CUDA: "#3A4E3A", SystemVerilog: "#DAE1C2", Verilog: "#b2b7f8", WGSL: "#1a5e9a" };
-for (const r of repos) for (const e of r.languages.edges) colors[e.node.name] ||= e.node.color;
 const langExclude = new Set((process.env.LANG_EXCLUDE_REPOS || "").split(",").map((r) => r.trim().toLowerCase()).filter(Boolean));
 const langCounts = await commitLanguages(commits.filter((c) => !langExclude.has(c.repo.split("/")[1].toLowerCase())), cache);
 const langs = [...langCounts.entries()]
-  .map(([name, n]) => ({ name, size: n, color: colors[name] }))
+  .map(([name, n]) => ({ name, size: n }))
   .sort((a, b) => b.size - a.size)
   .slice(0, 6);
 

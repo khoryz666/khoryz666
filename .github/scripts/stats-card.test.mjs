@@ -33,7 +33,7 @@ function fakeGitHub() {
     }
     if (query.includes("repositoriesContributedTo")) return user({ repositoriesContributedTo: { nodes: [] } });
     if (query.includes("repositories(")) {
-      return user({ repositories: { pageInfo: {}, nodes: ["me/one", "me/two"].map((nameWithOwner) => ({ nameWithOwner, isPrivate: true, languages: { edges: [] } })) } });
+      return user({ repositories: { pageInfo: {}, nodes: ["me/one", "me/two"].map((nameWithOwner) => ({ nameWithOwner, isPrivate: true })) } });
     }
     const totalCount = 1;
     return user({ id: "1", createdAt: now, followers: { totalCount }, pullRequests: { totalCount }, issues: { totalCount }, contributionsCollection: {} });
