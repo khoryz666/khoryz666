@@ -18,7 +18,11 @@ function fakeGitHub() {
     if (url.includes("committers.top") && BREAK === "no rank") return answer("<svg></svg>");
     if (url.includes("committers.top")) return answer("<svg><text>#26</text></svg>");
     if (url.endsWith("projects.md")) return answer("---\nprojects:\n  - key: one\n  - key: two\n---\n");
-    if (url.includes("/commits/")) return BREAK === "files" ? answer({}, 502) : answer({ files: [{ filename: "a.ts" }] });
+    if (url.includes("/commits/")) {
+      if (BREAK === "files") return answer({}, 502);
+      if (BREAK === "rate 429") return answer({}, 429);
+      return answer({ files: [{ filename: "a.ts" }] });
+    }
     const { query, variables: { name, after } } = JSON.parse(body);
     if (query.includes("history(")) {
       if (name === "two" && BREAK === "502") return answer("<html>", 502);
@@ -31,7 +35,7 @@ function fakeGitHub() {
     if (query.includes("contributionCalendar")) {
       return user({ contributionsCollection: { contributionCalendar: { totalContributions: 4, weeks: [{ contributionDays: [{ date: now.slice(0, 10), contributionCount: 4 }] }] } } });
     }
-    if (query.includes("repositoriesContributedTo")) return user({ repositoriesContributedTo: { nodes: [] } });
+    if (query.includes("repositoriesContributedTo")) return user({ repositoriesContributedTo: { pageInfo: {}, nodes: [] } });
     if (query.includes("repositories(")) {
       return user({ repositories: { pageInfo: {}, nodes: ["me/one", "me/two"].map((nameWithOwner) => ({ nameWithOwner, isPrivate: true })) } });
     }
@@ -55,7 +59,7 @@ function run(BREAK) {
 const months = ({ files }) => Object.fromEntries(Object.entries(JSON.parse(files[3]).projects).map(([k, p]) => [k, p.month]));
 
 test("a failed request fails the run and leaves the last files as they were", () => {
-  for (const BREAK of ["502", "page 2", "files", "rank 502", "no rank"]) {
+  for (const BREAK of ["502", "page 2", "files", "rate 429", "rank 502", "no rank"]) {
     const r = run(BREAK);
     assert.notEqual(r.status, 0, BREAK);
     assert.deepEqual(r.files, FILES.map(() => "{}"), BREAK);

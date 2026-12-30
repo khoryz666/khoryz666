@@ -76,17 +76,25 @@ async function ownedRepos() {
 }
 
 async function contributedRepos() {
-  const d = await gql(
-    `query($login: String!) {
-      user(login: $login) {
-        repositoriesContributedTo(first: 100, includeUserRepositories: false, contributionTypes: [COMMIT]) {
-          nodes { nameWithOwner }
+  const repos = [];
+  let after = null;
+  do {
+    const d = await gql(
+      `query($login: String!, $after: String) {
+        user(login: $login) {
+          repositoriesContributedTo(first: 100, after: $after, includeUserRepositories: false, contributionTypes: [COMMIT]) {
+            pageInfo { hasNextPage endCursor }
+            nodes { nameWithOwner }
+          }
         }
-      }
-    }`,
-    { login: USER },
-  );
-  return d.user.repositoriesContributedTo.nodes;
+      }`,
+      { login: USER, after },
+    );
+    const page = d.user.repositoriesContributedTo;
+    repos.push(...page.nodes);
+    after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+  } while (after);
+  return repos;
 }
 
 // Contribution calendar for every year since the account was created.
@@ -185,7 +193,7 @@ async function commitLanguages(commits, cache) {
       const res = await fetch(`https://api.github.com/repos/${c.repo}/commits/${c.oid}`, {
         headers: { Authorization: `bearer ${TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "profile-stats-card" },
       });
-      if (res.status === 403 || res.status === 429) { console.warn("rate limited; using partial language data"); next = todo.length; break; }
+      if (res.status === 403 || res.status === 429) throw new Error(`rate limited (${res.status}) while reading commit files`);
       if (!res.ok) throw new Error(`a commit's files answered ${res.status}`);
       const j = await res.json();
       cache[c.oid] = langsOfFiles((j.files || []).map((f) => f.filename));
